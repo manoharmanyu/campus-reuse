@@ -1,0 +1,26 @@
+# Campus Reuse Configuration Template
+# Copy this file to an external path and point CAMPUS_REUSE_CONFIG=/path/to/config.properties
+# OR supply the equivalent environment variables directly (recommended for production).
+# NEVER commit real credentials into source control.
+
+db.url=jdbc:mysql://localhost:3306/campus_reuse?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+db.username=campus_reuse_app
+db.password=CHANGE_ME_STRONG_PASSWORD
+db.pool.max=20
+db.pool.min=5
+
+# Storage paths (private verification storage MUST be outside the public web root)
+storage.public.uploads.dir=./campus-reuse-data/public-uploads
+storage.private.verifications.dir=./campus-reuse-data/private-verifications
+
+# Security & Session Policies
+security.reservation.timeout.hours=24
+security.id.retention.days=90
+security.login.max.attempts=5
+security.login.lockout.minutes=15
+security.cookie.secure=false
+app.base.url=http://localhost:8080/campus-reuse
+
+# Google OAuth 2.0 Direct Login (Register redirect URI: <app.base.url>/auth/google/callback)
+google.client.id=
+google.client.secret=

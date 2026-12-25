@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0"
+         metadata-complete="false">
+
+    <display-name>Campus Reuse</display-name>
+    <description>Student-Exclusive Campus Marketplace</description>
+
+    <!-- Secure Session Configuration -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <name>CR_SESSION_ID</name>
+            <http-only>true</http-only>
+            <!-- Enable secure=true behind HTTPS in production via reverse proxy or Tomcat TLS connector -->
+            <secure>false</secure>
+            <attribute>
+                <attribute-name>SameSite</attribute-name>
+                <attribute-value>Lax</attribute-value>
+            </attribute>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- Explicit Filter Ordering for Defense in Depth -->
+    <filter>
+        <filter-name>RequestLoggingFilter</filter-name>
+        <filter-class>com.campusreuse.filter.RequestLoggingFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>RequestLoggingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>SecurityHeadersFilter</filter-name>
+        <filter-class>com.campusreuse.filter.SecurityHeadersFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>SecurityHeadersFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>RateLimitFilter</filter-name>
+        <filter-class>com.campusreuse.filter.RateLimitFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>RateLimitFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>CsrfFilter</filter-name>
+        <filter-class>com.campusreuse.filter.CsrfFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>CsrfFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.campusreuse.filter.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/dashboard/*</url-pattern>
+        <url-pattern>/listings/create</url-pattern>
+        <url-pattern>/listings/edit/*</url-pattern>
+        <url-pattern>/listings/status</url-pattern>
+        <url-pattern>/listings/relist</url-pattern>
+        <url-pattern>/listings/delete</url-pattern>
+        <url-pattern>/my-listings</url-pattern>
+        <url-pattern>/verification/*</url-pattern>
+        <url-pattern>/profile/edit</url-pattern>
+        <url-pattern>/requests/*</url-pattern>
+        <url-pattern>/rentals/*</url-pattern>
+        <url-pattern>/messages/*</url-pattern>
+        <url-pattern>/notifications/*</url-pattern>
+        <url-pattern>/saved/*</url-pattern>
+        <url-pattern>/api/saved/*</url-pattern>
+        <url-pattern>/api/notifications/*</url-pattern>
+        <url-pattern>/transactions/*</url-pattern>
+        <url-pattern>/reviews/*</url-pattern>
+        <url-pattern>/reports/*</url-pattern>
+        <url-pattern>/privacy/delete-request</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>VerifiedStudentFilter</filter-name>
+        <filter-class>com.campusreuse.filter.VerifiedStudentFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>VerifiedStudentFilter</filter-name>
+        <url-pattern>/listings/create</url-pattern>
+        <url-pattern>/listings/edit/*</url-pattern>
+        <url-pattern>/listings/relist</url-pattern>
+        <url-pattern>/requests/create</url-pattern>
+        <url-pattern>/rentals/create</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>AdminFilter</filter-name>
+        <filter-class>com.campusreuse.filter.AdminFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AdminFilter</filter-name>
+        <url-pattern>/admin/dashboard</url-pattern>
+        <url-pattern>/admin/verifications/*</url-pattern>
+        <url-pattern>/admin/verification-doc</url-pattern>
+        <url-pattern>/admin/users/*</url-pattern>
+        <url-pattern>/admin/listings/*</url-pattern>
+        <url-pattern>/admin/reports/*</url-pattern>
+        <url-pattern>/admin/categories/*</url-pattern>
+        <url-pattern>/admin/transactions/*</url-pattern>
+        <url-pattern>/admin/audit-logs/*</url-pattern>
+        <url-pattern>/admin/retention/*</url-pattern>
+        <url-pattern>/admin/deletion-requests/*</url-pattern>
+    </filter-mapping>
+
+    <!-- Custom Error Pages (Never expose stack traces) -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/views/errors/403.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/errors/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/errors/500.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/WEB-INF/views/errors/500.jsp</location>
+    </error-page>
+
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+            <trim-directive-whitespaces>true</trim-directive-whitespaces>
+        </jsp-property-group>
+    </jsp-config>
+
+</web-app>

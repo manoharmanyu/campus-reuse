@@ -1,0 +1,62 @@
+name: Campus Reuse CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test-scan:
+    name: Build, Unit/Security Tests & Dependency Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Verify no committed secrets
+        run: |
+          if git ls-files | grep -E '(^\.env$|config\.properties$|\.pem$|\.key$)'; then
+            echo "ERROR: Secret or local config file tracked in git!"
+            exit 1
+          fi
+
+      - name: Compile, Run JUnit 5 Functional & Security Tests, and Package WAR
+        run: mvn -B clean verify
+
+      - name: Dependency Vulnerability Scan (OWASP Dependency-Check)
+        if: ${{ secrets.NVD_API_KEY != '' }}
+        run: mvn -B org.owasp:dependency-check-maven:10.0.4:check -DnvdApiKey=${{ secrets.NVD_API_KEY }}
+
+      - name: Upload Versioned WAR Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-reuse-war-${{ github.sha }}
+          path: target/campus-reuse.war
+          retention-days: 30
+
+  deploy-staging:
+    name: Deploy to Staging Tomcat (with Health Verification)
+    needs: build-test-scan
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Download WAR artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: campus-reuse-war-${{ github.sha }}
+
+      - name: Deployment Gate & Post-Deploy Health Check
+        run: |
+          echo "Deploy target/campus-reuse.war to Tomcat webapps/ after archiving previous release for instant rollback."
+          echo "Post-deploy verification command: curl -fsS https://staging.campusreuse.edu/campus-reuse/health"

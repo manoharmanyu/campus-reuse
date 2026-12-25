@@ -1,0 +1,33 @@
+# Build & Maven
+target/
+*.war
+*.jar
+*.class
+
+# Secrets & Environment Configuration (NEVER commit credentials)
+.env
+.env.*
+config.properties
+application-local.properties
+src/main/resources/application-local.properties
+
+# Uploaded user files and private verification documents
+uploads/
+private_uploads/
+student_ids/
+src/main/webapp/uploads/*
+!src/main/webapp/uploads/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db

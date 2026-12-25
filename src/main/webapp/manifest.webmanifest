@@ -1,0 +1,16 @@
+{
+  "name": "Campus Reuse — Student Marketplace",
+  "short_name": "Campus Reuse",
+  "description": "Give It Another Life. Keep It Within Campus. Student-exclusive marketplace for selling, renting, and giving away college essentials.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F4E9",
+  "theme_color": "#123C2F",
+  "icons": [
+    {
+      "src": "assets/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
